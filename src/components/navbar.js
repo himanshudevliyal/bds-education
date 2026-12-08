@@ -1,6 +1,6 @@
 "use client";
 
-import { useState, useMemo, useEffect, useCallback, useRef } from "react";
+import { useState, useMemo, useEffect, useCallback } from "react";
 import Link from "next/link";
 import Image from "next/image";
 import { ChevronDown, X, ShoppingCart, LogIn, Menu } from "lucide-react";
@@ -25,6 +25,8 @@ import {
 import { DropdownMenuTrigger } from "@radix-ui/react-dropdown-menu";
 import ProductCard from "./product-card";
 
+// ─── Constants ───────────────────────────────────────────────────────────────
+
 const SECONDARY_NAV_LINKS = [
   { name: "About Us", link: "/about" },
   { name: "Software", link: "/software" },
@@ -35,11 +37,12 @@ const SECONDARY_NAV_LINKS = [
   { name: "Contact Us", link: "/contact" },
 ];
 
+// ✅ FIX: sectionKey added — aria-expanded aur handleNavClick dono simplify hue
 const MAIN_NAV_ITEMS = [
   { title: "Home", href: "/" },
   { title: "ATL Products", href: "/atl-packages" },
-  { title: "Non ATL Products", hasSubmenu: true },
-  { title: "Books", hasSubmenu: true },
+  { title: "Non ATL Products", hasSubmenu: true, sectionKey: "NON" },
+  { title: "Books", hasSubmenu: true, sectionKey: "BOOKS" },
   { title: "Become a Distributor", href: "/become-a-distributor" },
 ];
 
@@ -50,6 +53,7 @@ const BG_COLORS = [
   "bg-gradient-to-r from-green-100 to-green-50",
   "bg-gradient-to-r from-purple-100 to-purple-50",
 ];
+
 const TITLE_COLORS = [
   "text-yellow-600",
   "text-pink-600",
@@ -57,6 +61,8 @@ const TITLE_COLORS = [
   "text-green-600",
   "text-purple-600",
 ];
+
+// ─── Component ────────────────────────────────────────────────────────────────
 
 export default function Navbar() {
   const [isSidebarOpen, setIsSidebarOpen] = useState(false);
@@ -71,10 +77,9 @@ export default function Navbar() {
   const pathname = usePathname();
   const router = useRouter();
 
-  const sidebarRef = useRef(null);
-
+  // ✅ FIX: queryKey mein isCartOpen hata diya — unnecessary refetch band
   const { data: cartData } = useQuery({
-    queryKey: ["cart", isCartOpen],
+    queryKey: ["cart"],
     queryFn: async () => {
       const { data } = await getCartItems();
       return data;
@@ -95,16 +100,12 @@ export default function Navbar() {
 
   const totalCartItems = useMemo(
     () => cartData?.reduce((sum, item) => sum + item.quantity, 0) ?? 0,
-    [cartData]
+    [cartData],
   );
 
-  const atlPackages = useMemo(
-    () => packages?.filter((pkg) => pkg.package_type === "atl") ?? [],
-    [packages]
-  );
   const nonPackages = useMemo(
     () => packages?.filter((pkg) => pkg.package_type === "non-atl") ?? [],
-    [packages]
+    [packages],
   );
 
   const booksByCategory = useMemo(() => {
@@ -122,43 +123,37 @@ export default function Navbar() {
     }));
   }, [books]);
 
-  const handleNavClick = useCallback(
-    (item) => {
-      const sectionMap = {
-        "ATL Products": { key: "ATL", list: atlPackages },
-        "Non ATL Products": { key: "NON", list: nonPackages },
-        Books: { key: "BOOKS", list: booksByCategory },
-      };
-      const target = sectionMap[item.title];
-      if (!target) return;
-
-      if (activeSection === target.key) {
-        setIsSidebarOpen(false);
-        setActiveSection(null);
-        setActivePackage(null);
-      } else {
-        setIsSidebarOpen(true);
-        setActiveSection(target.key);
-        setActivePackage(target.list[0] || null);
-      }
-    },
-    [activeSection, atlPackages, nonPackages, booksByCategory]
-  );
-
   const closeSidebar = useCallback(() => {
     setIsSidebarOpen(false);
     setActiveSection(null);
     setActivePackage(null);
   }, []);
 
-  const currentPackages =
-    activeSection === "ATL"
-      ? atlPackages
-      : activeSection === "NON"
-        ? nonPackages
-        : activeSection === "BOOKS"
-          ? booksByCategory
-          : [];
+  // ✅ FIX: sectionKey se simplified — no more nested ternaries
+  const handleNavClick = useCallback(
+    (item) => {
+      const listMap = {
+        NON: nonPackages,
+        BOOKS: booksByCategory,
+      };
+      const list = listMap[item.sectionKey] ?? [];
+
+      if (activeSection === item.sectionKey) {
+        closeSidebar();
+      } else {
+        setIsSidebarOpen(true);
+        setActiveSection(item.sectionKey);
+        setActivePackage(list[0] || null);
+      }
+    },
+    [activeSection, nonPackages, booksByCategory, closeSidebar],
+  );
+
+  const currentPackages = useMemo(() => {
+    if (activeSection === "NON") return nonPackages;
+    if (activeSection === "BOOKS") return booksByCategory;
+    return [];
+  }, [activeSection, nonPackages, booksByCategory]);
 
   useEffect(() => {
     if (booksStatus === "idle") {
@@ -173,9 +168,10 @@ export default function Navbar() {
     };
   }, [isSidebarOpen]);
 
+  // ✅ FIX: closeSidebar dependency added
   useEffect(() => {
     closeSidebar();
-  }, [pathname]);
+  }, [pathname, closeSidebar]);
 
   useEffect(() => {
     if (!isSidebarOpen) return;
@@ -193,17 +189,20 @@ export default function Navbar() {
     router.push("/login");
   }, [router]);
 
+  // ─── Render ───────────────────────────────────────────────────────────────
+
   return (
     <nav
       aria-label="Main navigation"
       className="sticky top-0 nav bg-white z-[500]"
     >
       <div className="bg-header px-4 w-full mx-auto flex justify-between h-full lg:pr-8">
-        {/* LOGO + HAMBURGER */}
+        {/* ── LOGO + HAMBURGER ── */}
         <div
           className="flex shrink-0 items-center bg-white h-full w-full justify-between lg:w-auto lg:pr-[70px] clipPath-logo"
           style={{ clipPath: "polygon(0 0, 100% 0%, 83% 100%, 0% 100%)" }}
         >
+          {/* Secondary menu sheet */}
           <Sheet>
             <SheetTrigger asChild>
               <button aria-label="Open secondary menu">
@@ -226,6 +225,7 @@ export default function Navbar() {
             </SheetContent>
           </Sheet>
 
+          {/* Logo */}
           <Link
             href="/"
             className="py-4 pl-0 lg:pl-2"
@@ -241,6 +241,7 @@ export default function Navbar() {
             />
           </Link>
 
+          {/* Mobile hamburger */}
           <button
             onClick={() => setMobileNav(true)}
             aria-label="Open mobile navigation"
@@ -251,7 +252,7 @@ export default function Navbar() {
           </button>
         </div>
 
-        {/* DESKTOP NAV */}
+        {/* ── DESKTOP NAV ── */}
         <div className="hidden lg:flex items-center bg-[#0053a3] relative">
           {MAIN_NAV_ITEMS.map((item) => (
             <div key={item.title} className="relative group">
@@ -264,16 +265,10 @@ export default function Navbar() {
                   {item.title}
                 </Link>
               ) : (
+                // ✅ FIX: aria-expanded ab sectionKey se — clean aur correct
                 <button
                   onClick={() => handleNavClick(item)}
-                  aria-expanded={
-                    activeSection ===
-                    (item.title === "Non ATL Products"
-                      ? "NON"
-                      : item.title === "Books"
-                        ? "BOOKS"
-                        : "ATL")
-                  }
+                  aria-expanded={activeSection === item.sectionKey}
                   aria-haspopup="true"
                   className="px-4 nav-links py-6 border-b-4 border-[#0053a3] text-white font-semibold flex items-center hover:border-white"
                 >
@@ -334,12 +329,14 @@ export default function Navbar() {
                 onClick={handleConversion}
                 className="btn flex gap-2 items-center"
               >
-                <LogIn className="w-4 h-4" aria-hidden="true" /> Login
+                <LogIn className="w-4 h-4" aria-hidden="true" />
+                <span>Login</span>
               </button>
             )}
           </div>
         </div>
 
+        {/* Mobile menu — conditional render */}
         {mobileNav && (
           <MobileMenu
             setMobileNav={setMobileNav}
@@ -349,24 +346,24 @@ export default function Navbar() {
         )}
       </div>
 
+      {/* ── BACKDROP ── */}
       {isSidebarOpen && (
         <div
-          className="fixed inset-0  z-[40] lg:block hidden"
+          className="fixed inset-0 z-[40] lg:block hidden"
           onClick={closeSidebar}
           aria-hidden="true"
         />
       )}
 
-      {/* MEGA MENU SIDEBAR */}
+      {/* ── MEGA MENU SIDEBAR ── */}
       {isSidebarOpen && (
         <div
-          ref={sidebarRef}
           className="hidden lg:flex h-[calc(100vh-91.36px)] overflow-y-auto relative z-[50]"
           role="dialog"
           aria-modal="true"
           aria-label={`${activeSection} products menu`}
         >
-          {/* Left panel */}
+          {/* Left panel — category list */}
           <div className="w-[33vw] bg-[#003366] text-white custom-clip overflow-y-auto">
             {isLoading ? (
               <Loader />
@@ -382,7 +379,7 @@ export default function Navbar() {
                   aria-pressed={activePackage?.id === pkg.id}
                   className={cn(
                     "w-full border-t border-blue-400 capitalize cursor-pointer text-left pl-[100px] pr-[80px] transition duration-300 font-bold text-md py-5 flex hover:bg-[#0d477b] hover:pl-[130px] justify-between items-center",
-                    { "bg-blue-500": activePackage?.id === pkg.id }
+                    { "bg-blue-500": activePackage?.id === pkg.id },
                   )}
                 >
                   {pkg.title}
@@ -392,7 +389,7 @@ export default function Navbar() {
             )}
           </div>
 
-          {/* Right panel */}
+          {/* Right panel — product grid */}
           <div className="flex-1 p-8 border-t border-gray-100 overflow-y-auto">
             {isLoading ? (
               <Loader />
@@ -402,7 +399,7 @@ export default function Navbar() {
                   "grid gap-6",
                   activeSection === "BOOKS"
                     ? "lg:grid-cols-2"
-                    : "grid-container"
+                    : "grid-container",
                 )}
               >
                 {(activeSection === "BOOKS"
@@ -411,7 +408,6 @@ export default function Navbar() {
                 ).map((cat, index) => {
                   const bgColor = BG_COLORS[index % BG_COLORS.length];
                   const titleColor = TITLE_COLORS[index % TITLE_COLORS.length];
-
                   const imageUrl =
                     cat.pictures?.length > 0
                       ? `${process.env.NEXT_PUBLIC_BDS_FILE_BASE}${cat.pictures[0]}`
@@ -444,7 +440,7 @@ export default function Navbar() {
                                 height={176}
                                 src={imageUrl}
                                 alt={`${cat.title} — Educational robotics book by BDS Education`}
-                                className="w-full h-full object-contain rounded-lg group-hover:scale-105 transition-transform duration-300"
+                                className="w-full h-full object-contain rounded-lg transition-transform duration-300"
                                 loading="lazy"
                                 sizes="96px"
                               />

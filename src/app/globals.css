@@ -2,8 +2,11 @@
 @import "tw-animate-css";
 @plugin "@tailwindcss/typography";
 
+/* ============================================================
+   CSS VARIABLES
+   ============================================================ */
 :root {
-  /* === SHADCN COLORS === */
+  /* ShadCN tokens */
   --background: hsl(0, 0%, 100%);
   --foreground: hsl(0, 0%, 14.5%);
   --card: hsl(0, 0%, 100%);
@@ -23,11 +26,6 @@
   --border: hsl(0, 0%, 92.2%);
   --input: hsl(0, 0%, 92.2%);
   --ring: hsl(0, 0%, 70.8%);
-  --chart-1: hsl(39, 70%, 55%);
-  --chart-2: hsl(187, 47%, 55%);
-  --chart-3: hsl(220, 25%, 35%);
-  --chart-4: hsl(82, 61%, 75%);
-  --chart-5: hsl(65, 60%, 70%);
   --radius: 0.625rem;
   --sidebar: hsl(0, 0%, 98.5%);
   --sidebar-foreground: hsl(0, 0%, 14.5%);
@@ -38,21 +36,21 @@
   --sidebar-border: hsl(0, 0%, 92.2%);
   --sidebar-ring: hsl(0, 0%, 70.8%);
 
-  /* === USER'S BRAND COLORS === */
+  /* Brand colors */
   --primary-blue: #3e74ff;
   --primary-contrast: #ffffff;
   --primary-700: #2d5ad6;
   --primary-800: #2247ab;
   --primary-10: rgba(62, 116, 255, 0.1);
 
-  /* Text & neutrals */
+  /* Text */
   --text-primary: #333333;
   --text-secondary: #555555;
   --text-muted: #999999;
   --white: #ffffff;
   --black: #303030;
 
-  /* Accent colors for logo shapes */
+  /* Accents */
   --accent-red: #ff6b35;
   --accent-green: #4ecdc4;
   --accent-yellow: #ffd93d;
@@ -82,11 +80,6 @@
   --border: hsl(0, 0%, 26.9%);
   --input: hsl(0, 0%, 26.9%);
   --ring: hsl(0, 0%, 43.9%);
-  --chart-1: hsl(260, 70%, 50%);
-  --chart-2: hsl(160, 60%, 65%);
-  --chart-3: hsl(65, 60%, 70%);
-  --chart-4: hsl(300, 65%, 55%);
-  --chart-5: hsl(15, 80%, 60%);
   --sidebar: hsl(0, 0%, 20.5%);
   --sidebar-foreground: hsl(0, 0%, 98.5%);
   --sidebar-primary: hsl(260, 70%, 50%);
@@ -98,11 +91,9 @@
 }
 
 @theme inline {
-  /* optional: --font-sans, --font-serif, --font-mono if they are applied in the layout.tsx */
   --color-background: var(--background);
   --color-foreground: var(--foreground);
   --primary: var(--primary-blue);
-
   --color-card: var(--card);
   --color-card-foreground: var(--card-foreground);
   --color-popover: var(--popover);
@@ -120,11 +111,6 @@
   --color-border: var(--border);
   --color-input: var(--input);
   --color-ring: var(--ring);
-  --color-chart-1: var(--chart-1);
-  --color-chart-2: var(--chart-2);
-  --color-chart-3: var(--chart-3);
-  --color-chart-4: var(--chart-4);
-  --color-chart-5: var(--chart-5);
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -139,6 +125,9 @@
   --color-sidebar-ring: var(--sidebar-ring);
 }
 
+/* ============================================================
+   BASE LAYER
+   ============================================================ */
 @layer base {
   * {
     @apply border-border outline-ring/50;
@@ -146,14 +135,39 @@
 
   body {
     @apply bg-background text-foreground;
-      transition: overflow 0.2s ease;
+    transition: overflow 0.2s ease;
+  }
 
+  a {
+    text-decoration: none;
+    cursor: pointer;
+  }
+
+  button {
+    cursor: pointer;
+  }
+
+  /* List markers */
+  li {
+    margin-bottom: 4px;
+  }
+
+  li::marker {
+    color: blue;
+  }
+
+  /* Tables */
+  table {
+    overflow-x: auto; 
   }
 }
 
+/* ============================================================
+   COMPONENT LAYER
+   ============================================================ */
 @layer components {
 
-  /* Custom button styles using Tailwind classes */
+  /* --- Skewed Button --- */
   .btn {
     @apply bg-blue-500 text-white font-semibold px-5 py-2.5 inline-block cursor-pointer relative overflow-hidden transition-all duration-300 ease-in-out;
     min-width: 120px;
@@ -166,43 +180,115 @@
   }
 
   .btn::before {
-    @apply absolute top-0 bottom-0 left-0 opacity-0 -z-10 transition-all duration-500;
+    @apply absolute inset-y-0 left-0 opacity-0 -z-10 transition-all duration-500;
     content: "";
     right: 100%;
     background: var(--primary-800);
   }
 
   .btn:hover::before {
-    @apply left-0 right-0 opacity-100;
+    right: 0;
+    opacity: 1;
   }
 
-  /* Swiper customization */
-  .swiper-pagination-bullet {
-    @apply w-3 h-3 opacity-70;
-    background: var(--white);
+  .outline-btn {
+    background-color: transparent;
+    border: 2px solid var(--primary-800);
+    color: var(--black);
   }
 
-  .swiper-pagination-bullet-active {
-    @apply opacity-100;
-    background: var(--primary-blue);
+  .outline-btn:hover {
+    color: white;
   }
 
-  .swiper-button-next,
-  .swiper-button-prev {
-    @apply w-12 h-12 rounded-full backdrop-blur-sm;
-    color: var(--white);
-    background: var(--glass-light);
+  /* --- Nav --- */
+  .nav-link {
+    font-size: 18px;
+    font-weight: 600;
+    padding: 6px 10px;
+    border-radius: 10px;
+    background-color: transparent;
+    transition: background-color 0.2s ease, color 0.2s ease;
   }
 
-  .swiper-button-next:after,
-  .swiper-button-prev:after {
-    @apply text-xl;
+  .nav-link:hover {
+    background-color: #f4f4f4;
+    color: var(--primary-800);
+  }
+
+  /* --- Section spacing --- */
+  .section {
+    padding: 60px 0;
+  }
+
+  /* --- Product Card --- */
+  .product-card {
+    min-height: 200px;
+  }
+
+  .product-card img {
+    height: 120px;
+    border-radius: 8px;
+  }
+
+  .product-card h4 {
+    display: -webkit-box;
+    -webkit-line-clamp: 1;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+  }
+
+  .product-card:hover h4 {
+    color: #ffcc00;
+  }
+
+  .product-card:hover p {
+    color: #0042d7;
+  }
+
+  /* --- Header backgrounds --- */
+  .bg-header {
+    background: linear-gradient(90deg, white 200px, #0053a3 200px);
+  }
+
+  @media (max-width: 991px) {
+    .bg-header {
+      background: white;
+    }
+
+    .clipPath-logo {
+      clip-path: none !important;
+    }
+  }
+
+  /* --- Clip paths --- */
+  .custom-clip {
+    clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
+  }
+
+  @media (max-width: 990px) {
+    .custom-clip,
+    .clipPath-logo {
+      clip-path: none;
+    }
+  }
+
+  /* --- Grid --- */
+  .grid-container {
+    grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+    justify-content: start;
+  }
+
+  /* --- White bullets --- */
+  .white-bullets li::marker {
+    color: white;
   }
 }
 
+/* ============================================================
+   UTILITY LAYER
+   ============================================================ */
 @layer utilities {
-
-  /* Fixed animation utilities to use proper CSS animations */
   .animate-fade-in-up {
     animation: fadeInUp 0.6s ease-out forwards;
     opacity: 0;
@@ -213,255 +299,57 @@
     opacity: 0;
   }
 }
-
-@custom-variant dark (&:is(.dark *));
-
-
-
-.swiper-button-prev:after,
-.swiper-button-next:after {
-  font-size: 1.5rem !important;
-}
-
-
-
-.outline-btn {
-  background-color: transparent;
-  border: 2px solid var(--primary-800);
-  color: #303030;
-}
-
-.outline-btn:hover {
-  color: white;
-}
-
-.section {
-  padding: 60px 0;
-}
-
 .swiper-pagination-bullets {
-  margin-top: 18px !important;
-  position: static !important;
+  margin-top: 18px;
+  position: static;
 }
 
 .swiper-pagination-bullet {
-  width: 8px !important;
-  height: 8px !important;
-  background: #a3bbe8 !important;
+  width: 8px;
+  height: 8px;
+  background: #a3bbe8;
   opacity: 1;
-  transition: transform 200ms ease, background-color 200ms ease,
-    width 200ms ease !important;
-  margin: 0 6px !important;
-  border-radius: 9999px !important;
+  transition: transform 200ms ease, background-color 200ms ease, width 200ms ease;
+  margin: 0 6px;
+  border-radius: 9999px;
 }
 
 .swiper-pagination-bullet-active {
-  background: #3b82f6 !important;
-  /* Tailwind blue-500 */
-  transform: translateY(-1px) !important;
-  width: 20px !important;
+  background: #3b82f6;
+  transform: translateY(-1px);
+  width: 20px;
 }
 
-.prose :where(tbody td:first-child, tfoot td:first-child):not(:where([class~="not-prose"], [class~="not-prose"] *)):not(:is(:lang(ae), :lang(ar), :lang(arc), :lang(bcc), :lang(bqi), :lang(ckb), :lang(dv), :lang(fa), :lang(glk), :lang(he), :lang(ku), :lang(mzn), :lang(nqo), :lang(pnb), :lang(ps), :lang(sd), :lang(ug), :lang(ur), :lang(yi))){
-  padding-left: 20px !important;
+.swiper-button-next,
+.swiper-button-prev {
+  height: 45px;
+  width: 45px;
+  background-color: var(--primary-800);
+  border-radius: 50%;
+  color: white;
+  z-index: 99;
 }
 
-.nav-link{
-  font-size: 18px;
-  font-weight: 600;
-  padding: 6px 10px;
-  
-  border-radius: 10px;
-  background-color: transparent;
-
-}
-.nav-link:hover{ background-color: #f4f4f4; font-size: 18px; color: var(--primary-800); transform: scale(1);  -webkit-transform: scale(1); -moz-transform: scale(1); -ms-transform: scale(1); -o-transform: scale(1);
+.swiper-button-prev::after,
+.swiper-button-next::after {
+  color: white;
+  font-size: 1.5rem;
 }
 
-
-h2 p{
-  font-size: 16px;
-  font-weight: 400 !important;
-}
-
-
-.prose-p{
-  font-weight: 400 !important;
-}
-
-
-
-
-
-
-a{
-  text-decoration: none;
-}
-
-.prose-p{
-  font-weight: 400 !important;
-}
-strong p{
-font-weight: 400 !important;
-}
-
-
-
-
-
-
-.bg-header {
-  background: linear-gradient(90deg, white 200px, #0053a3 200px);
-}
-
-.navlink {
-  position: relative;
-}
-
-
-
-.bg-two {
-  background: linear-gradient(to right, #091B3C 30%, white 21%);
-}
-
-@media (max-width: 991px) {
-  .bg-two {
-    background: transparent !important;
-  }
-
-  .bg-header {
-    background: white;
-  }
-}
-
-li {
-  margin-bottom: 4px;
-}
-
-li::marker {
-  color: blue;
-  font-weight: 16px;
-}
-
-
-.css-1f1pi2l-MuiButtonBase-root-MuiAccordionSummary-root.Mui-expanded {
-  margin: 0;
-}
-
-.css-yfrx4k-MuiAccordionSummary-content {
-  margin: 0;
-}
-
-.css-1f1pi2l-MuiButtonBase-root-MuiAccordionSummary-root.Mui-expanded {
-  border-bottom: 1px solid #B4B4B4 !important
-}
-
-
-.product-card {
-  min-height: 200px;
-}
-
-.product-card img {
-  height: 120px !important;
-  border-radius: 8px;
-
-}
-
-.product-card h4 {
-  display: -webkit-box;
-  -webkit-line-clamp: 1;
-  -webkit-box-orient: vertical;
-  overflow: hidden;
-}
-
-.product-card:hover h4 {
-  color: #ffcc00 !important;
-
-}
-
-.product-card:hover p {
-  color: #0042d7 !important;
-}
-
-/* ul li{
-  position: relative;
-}
-.Two li::before{content: " ";
-display: block;
-width: 0.4375rem;
-height: 0.375rem;
-position: absolute;
-top: 0.5rem;
-left: -20px;
-background: url(/img/download.png);} */
-
-
-table {
-  overflow-x: scroll;
-}
-
-.white-bullets li::marker {
-  color: white !important;
-}
-
-link,
-a,
-button {
-  cursor: pointer;
-
-}
-
-
-
-/* global.css ya tailwind.css me */
-.custom-scrollbar::-webkit-scrollbar {
-  width: 8px; /* scrollbar ki width */
-}
-
-.custom-scrollbar::-webkit-scrollbar-track {
-  background: #f1f1f1; /* background of track */
-  border-radius: 10px;
-}
-
-
-
-.custom-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: #2563eb; /* Tailwind blue-600 */
-}
-
-/* Firefox ke liye */
-.custom-scrollbar {
-  scrollbar-width: thin;
-  scrollbar-color: #3b82f6 #f1f1f1;
-}
-  .custom-clip {
-    clip-path: polygon(0 0, 100% 0, 85% 100%, 0% 100%);
-  }
-
-@media (max-width: 990px) {
-  .custom-clip {
-    clip-path: none !important;
-  }
-
-  .clipPath-logo{
-        clip-path: none !important;
-
-  }
-}
-
-
-/* Table base inside prose */
+/* ============================================================
+   PROSE (Typography plugin overrides)
+   ============================================================ */
 .prose table {
-  width: 100% !important;
+  width: 100%;
   border-collapse: collapse;
   margin: 1.5em 0;
-box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;  border-radius: 0.5rem;
+  box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;
+  border-radius: 0.5rem;
   overflow: hidden;
 }
 
-/* Table header */
 .prose th {
-  background-color: #f0f0f0; /* light gray */
+  background-color: #f0f0f0;
   font-weight: 600;
   color: #1a1a1a;
   padding: 0.75rem 1rem;
@@ -469,103 +357,54 @@ box-shadow: rgba(0, 0, 0, 0.1) 0px 4px 12px;  border-radius: 0.5rem;
   border-bottom: 2px solid #ccc;
 }
 
-/* Table body cells */
 .prose td {
   padding: 0.75rem 1rem;
-  border-bottom: 1px solid #e0e0e0 !important;
-margin: auto;
+  border-bottom: 1px solid #e0e0e0;
   color: #333;
 }
 
-.prose tr{
-  height: auto !important;
-}
+.prose tr:nth-child(even) td { background-color: #f9f9f9; }
+.prose tr:nth-child(odd) td  { background-color: #ffffff; }
 
-/* Zebra striping */
-.prose tr:nth-child(even) td {
-  background-color: #f9f9f9;
-}
-
-.prose tr:nth-child(odd) td {
-  background-color: #ffffff;
-}
-
-/* Hover effect */
 .prose tr:hover td {
-  background: var(--primary-800)/40;
+  background-color: rgba(34, 71, 171, 0.08); /* ✅ var() hover pe kaam nahi karta */
   transition: background-color 0.3s ease;
 }
 
-/* Rounded corners for first and last cells of the table */
-.prose tr:first-child th:first-child {
-  border-top-left-radius: 0.5rem;
-}
+/* Border radius on corners */
+.prose tr:first-child th:first-child { border-top-left-radius: 0.5rem; }
+.prose tr:first-child th:last-child  { border-top-right-radius: 0.5rem; }
+.prose tr:last-child td:first-child  { border-bottom-left-radius: 0.5rem; }
+.prose tr:last-child td:last-child   { border-bottom-right-radius: 0.5rem; }
 
-.prose tr:first-child th:last-child {
-  border-top-right-radius: 0.5rem;
-}
-
-.prose tr:last-child td:first-child {
-  border-bottom-left-radius: 0.5rem;
-}
-
-.prose tr:last-child td:last-child {
-  border-bottom-right-radius: 0.5rem;
-}
-
-/* Optional: Table code styling */
-.prose td code, .prose th code {
+.prose td code,
+.prose th code {
   background-color: #fff2e6;
   padding: 2px 4px;
   border-radius: 4px;
   font-size: 0.875em;
-  color: #c53030; /* matches your red theme */
+  color: #c53030;
 }
 
+/* ============================================================
+   CUSTOM SCROLLBAR
+   ============================================================ */
+.custom-scrollbar::-webkit-scrollbar       { width: 8px; }
+.custom-scrollbar::-webkit-scrollbar-track { background: #f1f1f1; border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb { background: #3b82f6; border-radius: 10px; }
+.custom-scrollbar::-webkit-scrollbar-thumb:hover { background: #2563eb; }
+.custom-scrollbar { scrollbar-width: thin; scrollbar-color: #3b82f6 #f1f1f1; }
 
-
-
-.swiper-button-next , .swiper-button-prev{
-  height: 45px !important;
-  width: 45px !important;
-  background-color: var(--primary-800);
-  border-radius: 50%;
-  color: white;
-  z-index: 99;
- 
-}
-
-.swiper-button-prev:after, .swiper-button-next:after{
-  color: white;
-}
-
-
-
-
+/* ============================================================
+   RESPONSIVE NAV
+   ============================================================ */
 @media (min-width: 1339px) and (max-width: 1422px) {
-.nav-links{
-  padding: 10px 10px;
-}
-
+  .nav-links { padding: 10px; }
 }
 
 @media (min-width: 991px) and (max-width: 1338px) {
-  .nav-links{
-  padding: 6px !important ;
-  font-size: 14px;
+  .nav-links { padding: 6px; font-size: 14px; }
+  .nav .btn  { min-width: auto; padding: 5px 10px; }
 }
 
-.nav .btn{
-min-width: auto;
-  padding: 5px 10px;
-
-}
-
-}
-
-
-.grid-container {
-
-  grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
-  justify-content: start;
-}
+@custom-variant dark (&:is(.dark *));

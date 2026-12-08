@@ -16,7 +16,7 @@ const nextConfig = {
       },
       {
         protocol: "https",
-        hostname: "bdsapi.bwdemo.in",
+        hostname: "api.bdseducation.in",
         port: "",
       },
     ],

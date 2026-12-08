@@ -42,7 +42,7 @@ export default function ProductCard({
         <div className="relative overflow-hidden h-[180px]">
           {product.pictures?.length > 0 ? (
             <Image
-              src={`${process.env.NEXT_PUBLIC_BDS_FILE_BASE}${product.pictures[0]}`}
+              src={`${process.env.NEXT_PUBLIC_FILE_BASE}${product.pictures[0]}`}
               alt={imageAlt}
               width={400}
               height={300}
@@ -93,7 +93,7 @@ export default function ProductCard({
             <span
               className="text-lg text-gray-500 line-through"
               aria-label={`Original price: ₹${priceFormatter.format(
-                product.display_price
+                product.display_price,
               )}`}
             >
               ₹{priceFormatter.format(product.display_price)}

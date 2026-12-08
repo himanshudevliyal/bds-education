@@ -67,7 +67,7 @@ export function OrdersDetails({ orders }) {
       }
     }
   }, [data, id]);
-  console.log({ isPending, id });
+  // console.log({ isPending, id });
   if (!orders || orders.length === 0) {
     return (
       <div className="text-center text-gray-500 text-lg mt-10">

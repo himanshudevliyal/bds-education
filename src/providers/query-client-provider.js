@@ -27,7 +27,7 @@ export default function QueryProvider({ children }) {
         // handleError(error, "Failed to perform action.");
       },
       onSuccess: (data, variables, context, mutation) => {
-        console.log("Mutation success:", mutation.options.mutationKey);
+        // console.log("Mutation success:", mutation.options.mutationKey);
         // toast.success("Operation successful!");
       },
     }),

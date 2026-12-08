@@ -4,6 +4,7 @@ import { useState, useMemo, useCallback } from "react";
 import { ChevronLeft, ChevronRight, LogIn, X } from "lucide-react";
 import { AnimatePresence, motion } from "framer-motion";
 import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useQuery } from "@tanstack/react-query";
 import { useSelector } from "react-redux";
 import { getNavMenu } from "@/services/nav-services";
@@ -25,7 +26,14 @@ const SLIDE_VARIANTS = {
   exit: { x: "100%", transition: { type: "tween", duration: 0.25 } },
 };
 
+const MAIN_MENU_VARIANTS = {
+  hidden: { x: 0 },
+  visible: { x: 0 },
+  exit: { x: "-100%", transition: { type: "tween", duration: 0.25 } },
+};
+
 export default function MobileMenu({ setMobileNav, user, handleConversion }) {
+  const router = useRouter();
   const { books } = useSelector((state) => state.products);
   const [activeCategory, setActiveCategory] = useState(null);
   const [activeSubCategory, setActiveSubCategory] = useState(null);
@@ -43,11 +51,10 @@ export default function MobileMenu({ setMobileNav, user, handleConversion }) {
     staleTime: 5 * 60 * 1000,
     refetchOnWindowFocus: false,
   });
+
   const nonAtlProducts = useMemo(() => {
     if (!packages) return [];
-
     const seen = new Set();
-
     return packages
       .filter((pkg) => pkg.package_type === "non-atl")
       .flatMap(
@@ -56,7 +63,7 @@ export default function MobileMenu({ setMobileNav, user, handleConversion }) {
             ...cat,
             package_type: pkg.package_type,
             pkgId: pkg.id,
-          })) ?? []
+          })) ?? [],
       )
       .filter((item) => {
         if (seen.has(item.slug)) return false;
@@ -90,10 +97,17 @@ export default function MobileMenu({ setMobileNav, user, handleConversion }) {
       },
       { id: "BOOKS", title: "Books", items: booksByCategory, direct: false },
     ],
-    [nonAtlProducts, booksByCategory]
+    [nonAtlProducts, booksByCategory],
   );
 
   const closeMobileNav = useCallback(() => setMobileNav(false), [setMobileNav]);
+
+  const activeLevel = activeSubCategory
+    ? "level-3"
+    : activeCategory
+      ? "level-2"
+      : "level-1";
+
   const currentMain = dynamicMenuItems.find((i) => i.id === activeCategory);
 
   if (isLoading) return <Loader />;
@@ -139,10 +153,9 @@ export default function MobileMenu({ setMobileNav, user, handleConversion }) {
       </div>
 
       <AnimatePresence mode="wait">
-        {activeSubCategory ? (
-          // Level 3: Book subcategory items
+        {activeLevel === "level-3" ? (
           <motion.div
-            key="category-menu"
+            key="level-3"
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -173,10 +186,9 @@ export default function MobileMenu({ setMobileNav, user, handleConversion }) {
               </Link>
             ))}
           </motion.div>
-        ) : activeCategory ? (
-          // Level 2: Category items
+        ) : activeLevel === "level-2" ? (
           <motion.div
-            key="sub-menu"
+            key="level-2"
             initial="hidden"
             animate="visible"
             exit="exit"
@@ -225,12 +237,12 @@ export default function MobileMenu({ setMobileNav, user, handleConversion }) {
             </div>
           </motion.div>
         ) : (
-          // Level 1: Main menu
           <motion.div
-            key="main-menu"
-            initial={{ x: 0 }}
-            animate={{ x: 0 }}
-            exit={{ x: "-100%" }}
+            key="level-1"
+            initial="hidden"
+            animate="visible"
+            exit="exit"
+            variants={MAIN_MENU_VARIANTS}
           >
             {QUICK_LINKS.map((link) => (
               <Link key={link.slug} href={link.slug} onClick={closeMobileNav}>
@@ -280,8 +292,10 @@ export default function MobileMenu({ setMobileNav, user, handleConversion }) {
         <div className="px-4 w-auto mt-4">
           <button
             onClick={() => {
-              // ✅ FIX 4: Guard before calling — GA may not be loaded yet
-              if (typeof gtag_report_conversion === "function") {
+              if (
+                typeof window !== "undefined" &&
+                typeof window.gtag_report_conversion === "function"
+              ) {
                 handleConversion();
               } else {
                 router.push("/login");

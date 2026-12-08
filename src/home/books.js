@@ -26,7 +26,7 @@ const TITLE_COLORS = [
 
 function getImageUrl(item) {
   if (!item?.pictures?.length) return null;
-  return `${process.env.NEXT_PUBLIC_BDS_FILE_BASE}${item.pictures[0]}`;
+  return `${process.env.NEXT_PUBLIC_FILE_BASE}${item.pictures[0]}`;
 }
 
 function BookSkeleton() {
@@ -49,7 +49,7 @@ function BookSkeleton() {
 function Books({ sliceCount = null }) {
   const dispatch = useDispatch();
   const { books, booksStatus, booksError } = useSelector(
-    (state) => state.products
+    (state) => state.products,
   );
 
   useEffect(() => {

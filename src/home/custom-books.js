@@ -8,11 +8,13 @@ import { useEffect } from "react";
 
 function Books() {
   const dispatch = useDispatch();
-  const { books } = useSelector((state) => state.products);
+  const { books, booksLoaded } = useSelector((state) => state.products);
 
   useEffect(() => {
-    dispatch(fetchBooks());
-  }, [dispatch]);
+    if (!booksLoaded) {
+      dispatch(fetchBooks());
+    }
+  }, [dispatch, booksLoaded]);
 
   const bgColors = [
     "bg-cyan-100",
@@ -34,30 +36,32 @@ function Books() {
 
   if (!books || books.length === 0) return null;
 
-  // ✅ Separate categories
   const gradeBooks = books.filter(
-    (b) => b.category_name?.toLowerCase() === "grade wise (1 to 11)"
+    (b) => b.category_name?.toLowerCase() === "grade wise (1 to 11)",
   );
   const smartBooks = books.filter(
-    (b) => b.category_name?.toLowerCase() === "smart books"
+    (b) => b.category_name?.toLowerCase() === "smart books",
   );
   const techFoundation = books.filter(
-    (b) => b.category_name?.toLowerCase() === "tech foundation"
+    (b) => b.category_name?.toLowerCase() === "tech foundation",
   );
 
-  // ✅ Sort grade books by grade number (1 → 11)
-  const sortedGrades = gradeBooks.sort((a, b) => {
-    const gradeA = parseInt(a.category_name.replace(/\D/g, ""));
-    const gradeB = parseInt(b.category_name.replace(/\D/g, ""));
+  const sortedGrades = [...gradeBooks].sort((a, b) => {
+    const gradeA = parseInt(a.title?.match(/\d+/)?.[0] ?? "0");
+    const gradeB = parseInt(b.title?.match(/\d+/)?.[0] ?? "0");
     return gradeA - gradeB;
   });
 
-  // ✅ Helper function to render book cards
   const renderBooks = (bookArray) => (
     <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-8">
-      {bookArray.slice(0, 3).map((item, index) => {
+      {bookArray.map((item, index) => {
         const bgColor = bgColors[index % bgColors.length];
         const titleColor = titleColors[index % titleColors.length];
+
+        const pictureUrl =
+          item.pictures?.length > 0
+            ? `${process.env.NEXT_PUBLIC_FILE_BASE}${item.pictures[0]}`
+            : null;
 
         return (
           <Link key={item.id} href={`books/${item.slug}`}>
@@ -72,18 +76,21 @@ function Books() {
                     {item.title}
                   </h2>
                   <p className="text-sm text-gray-700 line-clamp-3">
-                    {item.description}
+                    {item.description ?? "No description available."}
                   </p>
                 </div>
-                <div className="flex-shrink-0">
-                  <Image
-                    width={180}
-                    height={220}
-                    src={`${process.env.NEXT_PUBLIC_BDS_FILE_BASE}${item.pictures[0]}`}
-                    alt={item.title}
-                    className="w-24 h-36 md:w-28 md:h-40 lg:w-32 lg:h-44 object-contain rounded-lg hover:scale-105 transition-transform duration-300"
-                  />
-                </div>
+
+                {pictureUrl && (
+                  <div className="flex-shrink-0">
+                    <Image
+                      width={180}
+                      height={220}
+                      src={pictureUrl}
+                      alt={item.title ?? "Book cover"}
+                      className="w-24 h-36 md:w-28 md:h-40 lg:w-32 lg:h-44 object-contain rounded-lg hover:scale-105 transition-transform duration-300"
+                    />
+                  </div>
+                )}
               </div>
             </div>
           </Link>
@@ -103,16 +110,17 @@ function Books() {
           </p>
         </div>
 
+        {/* ✅ slice(0, 3) at call site — max 3 per category */}
         {sortedGrades.length > 0 && (
-          <div className="mb-10">{renderBooks(sortedGrades)}</div>
+          <div className="mb-10">{renderBooks(sortedGrades.slice(0, 3))}</div>
         )}
 
         {smartBooks.length > 0 && (
-          <div className="mb-10">{renderBooks(smartBooks)}</div>
+          <div className="mb-10">{renderBooks(smartBooks.slice(0, 3))}</div>
         )}
 
         {techFoundation.length > 0 && (
-          <div className="mb-10">{renderBooks(techFoundation)}</div>
+          <div className="mb-10">{renderBooks(techFoundation.slice(0, 3))}</div>
         )}
 
         <div className="mt-5 text-center">

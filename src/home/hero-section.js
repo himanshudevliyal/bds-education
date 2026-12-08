@@ -12,7 +12,7 @@ const slides = [
   {
     id: 1,
     src: "/images/hero-1.jpg",
-    alt: "Students exploring robotics kits in a BDS Education STEM lab — hands-on learning",
+    alt: "Students exploring robotics kits in a BDS Education STEM lab",
     priority: true,
   },
   {
@@ -30,13 +30,13 @@ const slides = [
   {
     id: 4,
     src: "/images/hero-4.jpg",
-    alt: "Grade 6 students assembling STEM kits as part of the BDS Non-ATL programme",
+    alt: "Grade 6 students assembling STEM kits — BDS Non-ATL programme",
     priority: false,
   },
   {
     id: 5,
     src: "/images/hero-5.jpg",
-    alt: "Teacher-led robotics session using BDS Education's Teach It Yourself (TIY) model",
+    alt: "Teacher-led robotics session using BDS Education's TIY model",
     priority: false,
   },
 ];
@@ -47,25 +47,18 @@ export default function HeroSection() {
   return (
     <section
       aria-label="BDS Education — Robotics and STEM Learning Showcase"
-      className="relative w-full overflow-hidden"
+      className="relative w-full"
     >
       <h1 className="sr-only">
         BDS Education — Robotics, AI &amp; STEM Lab Provider for Schools in
         India
       </h1>
 
-      <div
-        aria-hidden={swiperReady}
-        style={{
-          opacity: swiperReady ? 0 : 1,
-          transition: "opacity 0.5s ease",
-          position: "relative",
-          pointerEvents: swiperReady ? "none" : "auto",
-        }}
-      >
+      {/* Placeholder — layout hold karta hai jab tak swiper ready na ho */}
+      <div aria-hidden="true" className={swiperReady ? "invisible" : "visible"}>
         <Image
           src={slides[0].src}
-          alt={slides[0].alt}
+          alt=""
           width={1920}
           height={1080}
           priority
@@ -76,13 +69,12 @@ export default function HeroSection() {
         />
       </div>
 
+      {/* Swiper — placeholder ke upar absolute position */}
       <div
+        className="absolute inset-0 z-10"
         style={{
           opacity: swiperReady ? 1 : 0,
           transition: "opacity 0.5s ease",
-          position: "absolute",
-          inset: 0,
-          zIndex: 1,
         }}
       >
         <Swiper
@@ -94,7 +86,8 @@ export default function HeroSection() {
           onSwiper={() => setSwiperReady(true)}
         >
           {slides.map((slide) => (
-            <SwiperSlide key={slide.id}>
+            <SwiperSlide key={slide.id} className="!h-auto">
+              {" "}
               <Image
                 src={slide.src}
                 alt={slide.alt}

@@ -84,13 +84,13 @@ export default function CartSidebar() {
 
     if (removedCount > 0) {
       toast.error(
-        `${removedCount} item${removedCount > 1 ? "s" : ""} removed due to out of stock.`
+        `${removedCount} item${removedCount > 1 ? "s" : ""} removed due to out of stock.`,
       );
     }
 
     if (updatedCount > 0) {
       toast.success(
-        `${updatedCount} item${updatedCount > 1 ? "s" : ""} quantity adjusted to available stock.`
+        `${updatedCount} item${updatedCount > 1 ? "s" : ""} quantity adjusted to available stock.`,
       );
     }
   }, [cartItems]);
@@ -101,7 +101,7 @@ export default function CartSidebar() {
         (sum, item) =>
           sum +
           Number(String(item.price).replace(/[^\d.-]/g, "")) * item.quantity,
-        0
+        0,
       ) ?? 0
     );
   }, [cartItems]);
@@ -140,7 +140,7 @@ export default function CartSidebar() {
                   >
                     <div className="relative w-20 h-20 flex-shrink-0 bg-blue-50 rounded-md overflow-hidden">
                       <Image
-                        src={`${process.env.NEXT_PUBLIC_BDS_FILE_BASE}${item?.pictures?.[0]}`}
+                        src={`${process.env.NEXT_PUBLIC_FILE_BASE}${item?.pictures?.[0]}`}
                         alt={item?.title ?? ""}
                         fill
                         className="object-contain"

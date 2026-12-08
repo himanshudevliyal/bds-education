@@ -77,7 +77,7 @@ export default function CheckoutPage() {
   const { register, handleSubmit, formState, setValue, watch } = useForm({
     mode: "onChange",
     resolver: zodResolver(
-      createOrderSchema.pick({ billing_address: true, shipping_address: true })
+      createOrderSchema.pick({ billing_address: true, shipping_address: true }),
     ),
     defaultValues: {
       shipping_address: {
@@ -143,7 +143,7 @@ export default function CheckoutPage() {
         (sum, item) =>
           sum +
           Number(String(item.price).replace(/[^\d.-]/g, "")) * item.quantity,
-        0
+        0,
       ) ?? 0
     );
   }, [cartItems]);
@@ -371,11 +371,11 @@ export default function CheckoutPage() {
                       setUseSameAddress(checked);
                       if (checked && selectedShippingAddressId) {
                         const shippingAddr = data.addresses.find(
-                          (a) => a.id === selectedShippingAddressId
+                          (a) => a.id === selectedShippingAddressId,
                         );
                         if (shippingAddr) {
                           setSelectedBillingAddressId(
-                            selectedShippingAddressId
+                            selectedShippingAddressId,
                           );
                           setValue("billing_address", shippingAddr.address);
                         }
